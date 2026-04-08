@@ -1,0 +1,44 @@
+{
+  "rules": {
+    ".read":  "auth != null",
+    ".write": "auth != null",
+
+    "desaInfo": {
+      ".read":  "auth != null",
+      ".write": "auth != null"
+    },
+
+    "data": {
+      "$year": {
+        "tableData": {
+          ".read":  "auth != null",
+          ".write": "auth != null"
+        },
+        "lockedRows": {
+          ".read":  "auth != null",
+          ".write": "auth != null"
+        }
+      }
+    },
+
+    "sheetLocks": {
+      ".read":  "auth != null",
+      ".write": "auth != null"
+    },
+
+    "masterHash": {
+      ".read":  "auth != null",
+      ".write": "auth != null"
+    },
+
+    "history": {
+      ".read":  "auth != null",
+      ".write": "auth != null"
+    },
+
+    "presence": {
+      ".read":  "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

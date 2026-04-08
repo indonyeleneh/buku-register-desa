@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Register Desa">
+<meta name="theme-color" content="#0a1628">
+<meta name="description" content="Buku Register Administrasi Desa Karang Sengon">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="shortcut icon" href="icons/icon-72.png">
+<link rel="stylesheet" href="css/style.css">
+<title>Login — Buku Register Administrasi Desa</title>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     LOADING SCREEN
+═══════════════════════════════════════════ -->
+<div id="loadingScreen" class="loading-screen">
+  <div class="loading-inner">
+    <div class="loading-logo">
+      <img src="icons/icon-192.png" alt="Logo Desa" onerror="this.style.display='none'">
+    </div>
+    <div class="loading-brand">BUKU REGISTER</div>
+    <div class="loading-sub">Administrasi Desa</div>
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+    </div>
+    <div class="loading-desa">Desa Karang Sengon · Kecamatan Klabang · Kabupaten Bondowoso</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════ -->
+<div id="loginScreen" class="login-screen" style="display:none;">
+
+  <!-- Background stripe -->
+  <div class="login-stripe"></div>
+
+  <div class="login-wrap">
+
+    <!-- Card session lanjut -->
+    <div id="sessionCard" class="login-card session-card" style="display:none;">
+      <div class="session-logo">
+        <img src="icons/icon-192.png" alt="Logo" onerror="this.style.display='none'">
+      </div>
+      <div class="session-brand">BUKU REGISTER <span style="font-size:10px;font-weight:500;color:rgba(255,255,255,.35);letter-spacing:.5px;vertical-align:middle;">v4.0</span></div>
+      <div class="session-sub">Administrasi Desa Karang Sengon</div>
+      <div class="session-deskripsi">Kecamatan Klabang &nbsp; Kabupaten Bondowoso</div>
+      <div class="session-banner">
+        <div class="session-banner-icon">👋</div>
+        <div>
+          <div class="session-banner-label">Selamat datang kembali</div>
+          <div class="session-banner-name" id="sessionName">—</div>
+          <div class="session-banner-email" id="sessionEmail">—</div>
+        </div>
+      </div>
+      <button class="btn-lanjut btn-ripple" id="btnLanjut">
+        <span>▶ Lanjut sebagai <span id="sessionNameLive" style="font-weight:700"></span></span>
+      </button>
+      <button class="btn-ganti-akun btn-ripple" id="btnGantiAkun">
+        🔄 Ganti Akun
+      </button>
+    </div>
+
+    <!-- Card login form -->
+    <div id="loginCard" class="login-card" style="display:none;">
+      <div class="login-logo">
+        <img src="icons/icon-192.png" alt="Logo" onerror="this.style.display='none'">
+      </div>
+      <div class="login-brand">BUKU REGISTER <span style="font-size:10px;font-weight:500;color:var(--text-muted);letter-spacing:.5px;vertical-align:middle;">v4.0</span></div>
+      <div class="login-sub">Administrasi Desa Karang Sengon</div>
+      <div class="login-deskripsi">Kecamatan Klabang &nbsp; Kabupaten Bondowoso</div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input
+          id="loginEmail"
+          type="email"
+          class="form-input"
+          placeholder="email@desa.id"
+          autocomplete="email"
+          inputmode="email"
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <input
+            id="loginPassword"
+            type="password"
+            class="form-input"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          >
+          <button type="button" class="btn-eye" id="btnEye" title="Tampilkan password">👁</button>
+        </div>
+      </div>
+
+      <div id="loginErr" class="err-box" style="display:none;"></div>
+
+      <button class="btn-login btn-ripple" id="btnLogin">
+        <span id="btnLoginText">🔓 Masuk</span>
+      </button>
+
+      <div class="login-hint">
+        Hubungi admin desa untuk mendapatkan akun
+      </div>
+      <div style="text-align:center;font-size:10.5px;color:var(--text-muted);margin-top:14px;opacity:.7;">
+        &copy; 2026 Pemerintah Desa Karang Sengon
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Dark/Light toggle di sudut -->
+  <button class="btn-theme-corner btn-ripple" id="btnThemeLogin" title="Ganti tema">
+    <span id="themeIconLogin">☀️</span>
+  </button>
+
+</div>
+
+<!-- ═══════════════════════════════════════════
+     INSTALL PWA BANNER
+═══════════════════════════════════════════ -->
+<div id="installBanner" class="install-banner" style="display:none;">
+  <span>📲 Tambahkan ke layar beranda untuk akses cepat!</span>
+  <button class="btn-install btn-ripple" id="btnInstall">+ Tambah</button>
+  <button class="btn-dismiss-banner" id="btnDismissBanner">✕</button>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+<!-- App scripts -->
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+// ── THEME ──────────────────────────────────────────────
+(function(){
+  var saved = localStorage.getItem('brTheme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  var icon = document.getElementById('themeIconLogin');
+  if(icon) icon.textContent = saved === 'dark' ? '☀️' : '🌙';
+})();
+
+document.getElementById('btnThemeLogin').addEventListener('click', function(){
+  var html = document.documentElement;
+  var current = html.getAttribute('data-theme') || 'dark';
+  var next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('brTheme', next);
+  document.getElementById('themeIconLogin').textContent = next === 'dark' ? '☀️' : '🌙';
+});
+
+// ── RIPPLE ─────────────────────────────────────────────
+document.querySelectorAll('.btn-ripple').forEach(function(btn){
+  btn.addEventListener('click', function(e){
+    var r = document.createElement('span');
+    r.className = 'ripple';
+    var rect = this.getBoundingClientRect();
+    r.style.left = (e.clientX - rect.left) + 'px';
+    r.style.top  = (e.clientY - rect.top) + 'px';
+    this.appendChild(r);
+    setTimeout(function(){ r.remove(); }, 600);
+  });
+});
+
+// ── TOGGLE PASSWORD ────────────────────────────────────
+document.getElementById('btnEye').addEventListener('click', function(){
+  var inp = document.getElementById('loginPassword');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  this.textContent = inp.type === 'password' ? '👁' : '🙈';
+});
+
+// ── PWA INSTALL ────────────────────────────────────────
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').style.display = 'flex';
+});
+document.getElementById('btnInstall').addEventListener('click', function(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){
+      deferredPrompt = null;
+      document.getElementById('installBanner').style.display = 'none';
+    });
+  } else {
+    alert('Di iPhone/iPad:\n1. Tap ikon Share (kotak + panah)\n2. Pilih "Add to Home Screen"\n3. Tap "Add"\n\nDi Android Chrome:\n1. Tap menu ⋮\n2. Pilih "Add to Home screen"');
+  }
+});
+document.getElementById('btnDismissBanner').addEventListener('click', function(){
+  document.getElementById('installBanner').style.display = 'none';
+});
+
+// ── ENTER KEY ──────────────────────────────────────────
+document.getElementById('loginPassword').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') BRAuth.doLogin();
+});
+document.getElementById('loginEmail').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') document.getElementById('loginPassword').focus();
+});
+
+// ── BIND TOMBOL ────────────────────────────────────────
+document.getElementById('btnLogin').addEventListener('click', function(){ BRAuth.doLogin(); });
+document.getElementById('btnLanjut').addEventListener('click', function(){ BRAuth.doLanjut(); });
+document.getElementById('btnGantiAkun').addEventListener('click', function(){ BRAuth.doGantiAkun(); });
+</script>
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js')
+      .then(function (reg) {
+        // Cek update setiap kali halaman dibuka
+        reg.update();
+        // Jika ada SW baru yang menunggu, langsung aktifkan
+        reg.addEventListener('updatefound', function () {
+          var newSW = reg.installing;
+          if (!newSW) return;
+          newSW.addEventListener('statechange', function () {
+            if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+              // SW baru sudah siap — kirim perintah skip waiting
+              newSW.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+        });
+      })
+      .catch(function (e) { console.warn('SW registration failed:', e); });
+
+    // Saat SW controller berubah (SW baru aktif), reload halaman otomatis
+    var refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!refreshing) { refreshing = true; window.location.reload(); }
+    });
+  });
+}
+<script>
+// Update nama user di tombol Lanjut (supaya lebih jelas)
+function updateSessionButton() {
+  var session = loadSession(); // fungsi dari auth.js
+  var liveName = document.getElementById('sessionNameLive');
+  if (liveName && session && session.username) {
+    liveName.textContent = session.username;
+  }
+}
+
+// Jalankan setelah halaman siap
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(updateSessionButton, 800);
+});
+</script>
+</script>
+</body>
+</html>

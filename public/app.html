@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Register Desa">
+<meta name="theme-color" content="#0a1628">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<title>Buku Register Administrasi Desa</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+<div id="appScreen" style="display:none;">
+  <div class="app-layout">
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ════════════ SIDEBAR ════════════ -->
+    <aside class="sidebar">
+      <div class="sidebar-stripe"></div>
+
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-logo">
+          <img src="icons/icon-192.png" alt="Logo" onerror="this.style.display='none'">
+        </div>
+        <div class="sidebar-brand-text">
+          <div class="sidebar-brand-title">BUKU REGISTER</div>
+          <div class="sidebar-brand-sub">Administrasi Desa</div>
+          <div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px;letter-spacing:.5px;">v4.0</div>
+        </div>
+      </div>
+
+      <div class="sidebar-year-wrap">
+        <div class="sidebar-year-label">Tahun Anggaran</div>
+        <select id="yearSelect" class="sidebar-year-select"></select>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="sidebar-section-label">BUKU REGISTER</div>
+        <div class="sidebar-books-end"></div>
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section-label">TOOLS</div>
+
+        <div class="sidebar-item" id="sidebarHistBtn">
+          <span class="sidebar-item-icon">📋</span>
+          <span class="sidebar-item-label">Riwayat Edit</span>
+        </div>
+
+        <!-- Export dropdown -->
+        <div style="position:relative;">
+          <div id="btnExportMenu" class="sidebar-item">
+            <span class="sidebar-item-icon">📤</span>
+            <span class="sidebar-item-label">Cetak / Export ▾</span>
+          </div>
+          <div class="export-dropdown" id="exportDropdown" style="left:0;min-width:240px;">
+            <button id="btnExportPDF">📄 Export PDF (buku aktif)</button>
+            <button id="btnExportExcel">📊 Export Excel (semua buku)</button>
+            <button id="btnPrint">🖨️ Cetak (Printer)</button>
+            <hr style="margin:4px 0;border-color:var(--border);">
+            <button id="btnBackupJSON">⬇ Backup JSON</button>
+            <label style="display:flex;align-items:center;gap:8px;padding:10px 16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-primary);">
+              ⬆ Restore JSON
+              <input type="file" id="importFile" accept=".json" style="display:none">
+            </label>
+          </div>
+        </div>
+
+        <!-- Settings dropdown -->
+        <div style="position:relative;">
+          <div id="btnSettings" class="sidebar-item">
+            <span class="sidebar-item-icon">⚙️</span>
+            <span class="sidebar-item-label">Pengaturan ▾</span>
+          </div>
+          <div class="export-dropdown" id="settingsDropdown" style="left:0;min-width:220px;">
+            <button id="btnChangeMaster">🔑 Ganti Master Password</button>
+            <button id="btnEditInfoMenu">✏️ Edit Info Desa</button>
+          </div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <!-- Tombol Keluar — tepat di bawah pengaturan, mudah dijangkau -->
+        <div class="sidebar-logout btn-ripple" id="btnLogout">
+          <span>🚪</span>
+          <span>Keluar</span>
+        </div>
+      </nav>
+
+      <!-- Sidebar footer: kosong / reserved -->
+      <div class="sidebar-footer" style="padding:4px 0;border-top:1px solid rgba(255,255,255,.05);">
+        <div style="text-align:center;font-size:9px;color:rgba(255,255,255,.18);padding:6px 0;letter-spacing:.5px;">Buku Register v4.0</div>
+      </div>
+    </aside>
+
+    <!-- ════════════ MAIN WRAP ════════════ -->
+    <div class="main-wrap" id="mainWrap">
+
+      <!-- Header bar: hamburger | nama desa 2 baris (kiri) -->
+      <div class="header-bar">
+        <button class="btn-hamburger btn-ripple" id="btnHamburger" title="Menu">☰</button>
+        <div>
+          <div class="header-bar-title" id="headerBarTitle">Desa Karang Sengon</div>
+          <div class="header-bar-title-line2" id="headerBarSub">Kecamatan Klabang &nbsp; Kabupaten Bondowoso</div>
+        </div>
+      </div>
+
+      <!-- Status bar: koneksi — nama user | online pill | theme toggle | sync -->
+      <div class="status-bar">
+        <span id="connDot" class="conn-dot-offline"></span>
+        <span id="connLabel">Menghubungkan...</span>
+
+        <!-- Online pill (setelah connLabel) -->
+        <div style="position:relative;">
+          <div class="status-online-pill btn-ripple" id="statusOnlinePill">
+            <span class="status-online-dot"></span>
+            <span id="statusOnlineCount">1 user online</span>
+            ▾
+          </div>
+          <!-- Panel dropdown -->
+          <div class="users-panel" id="usersPanel" style="top:calc(100% + 6px);left:0;min-width:220px;">
+            <div class="users-panel-header">👥 User Sedang Online</div>
+            <div class="users-panel-list" id="usersList">
+              <div class="user-item"><span style="color:var(--text-muted);font-size:12px">Memuat...</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme toggle (setelah online pill) -->
+        <button class="btn-theme-status btn-ripple" id="btnThemeStatus" title="Ganti tema">
+          <span id="themeIconStatus">☀️</span>
+        </button>
+
+        <span class="sync-info" id="syncInfo"></span>
+      </div>
+
+      <!-- Toolbar: lock | view toggle -->
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="btn-tool btn-lock-main btn-ripple" id="btnManageLock">🔒 Kunci Buku</button>
+          <div class="lock-status-badge" id="lockStatusBadge" style="display:none;"></div>
+        </div>
+        <div class="tool-divider"></div>
+        <div class="tool-group">
+          <div class="view-toggle">
+            <button class="btn-view" id="btnViewCard">📋 Card</button>
+            <button class="btn-view active" id="btnViewTable">📊 Tabel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-area" id="mainContent"></div>
+      <div class="footer" id="footer"></div>
+
+    </div><!-- /main-wrap -->
+  </div><!-- /app-layout -->
+</div><!-- /appScreen -->
+
+
+<!-- ═══ MODALS ═══ -->
+
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>✏️ Edit Informasi Desa</h2>
+    <div class="form-row"><label>Nama Desa</label><input id="f_desa"></div>
+    <div class="form-row"><label>Kecamatan</label><input id="f_kecamatan"></div>
+    <div class="form-row"><label>Kabupaten / Kota</label><input id="f_kabupaten"></div>
+    <div class="form-row"><label>Provinsi</label><input id="f_provinsi"></div>
+    <div class="form-row"><label>Tahun Anggaran</label><input id="f_tahun"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btnCancelModal">Batal</button>
+      <button class="btn-save btn-ripple" id="btnSaveInfo">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pinOverlay">
+  <div class="sheet-lock-modal">
+    <h2 id="pinTitle">🔒 Kunci Buku Register</h2>
+    <p id="pinDesc">Masukkan PIN untuk mengunci/membuka buku.</p>
+    <input class="pin-input" id="pinInput" type="password" maxlength="6" placeholder="••••••" inputmode="numeric">
+    <div class="pin-error" id="pinError"></div>
+    <div class="pin-actions">
+      <button class="btn-cancel" id="btnCancelPin">Batal</button>
+      <button class="btn-save btn-ripple" id="btnConfirmPin">Konfirmasi</button>
+    </div>
+    <div class="pin-reset-link" id="pinResetLink" style="display:none;">
+      <button id="btnForgotPin">🔑 Lupa PIN? Reset dengan Master Password</button>
+    </div>
+    <div class="master-section" id="masterSection">
+      <label>Master Password</label>
+      <input class="master-input" id="masterInput" type="password" placeholder="Masukkan master password...">
+      <div class="pin-error" id="masterError"></div>
+      <label style="margin-top:10px;">PIN Baru (setelah reset)</label>
+      <input class="pin-input" id="newPinInput" type="password" maxlength="6" placeholder="••••••" inputmode="numeric" style="font-size:18px;margin-bottom:8px;">
+      <button class="btn-master-set btn-ripple" id="btnDoReset">🔓 Reset PIN Sekarang</button>
+      <p class="master-hint">Master password dibuat saat pertama kali setup.<br>Simpan master password di tempat aman.</p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="chMasterOverlay">
+  <div class="chmaster-modal">
+    <h2>🔑 Ganti Master Password</h2>
+    <p>Masukkan master password lama, lalu buat yang baru.</p>
+    <div class="chmaster-step"><label>Master Password Lama</label><input id="cm_old" type="password" placeholder="Master password saat ini..."></div>
+    <div class="chmaster-step"><label>Master Password Baru</label><input id="cm_new" type="password" placeholder="Master password baru (min. 6 karakter)..."></div>
+    <div class="chmaster-step"><label>Konfirmasi Password Baru</label><input id="cm_confirm" type="password" placeholder="Ulangi master password baru..."></div>
+    <div class="chmaster-error" id="cmError"></div>
+    <div class="chmaster-actions">
+      <button class="btn-cancel" id="btnCancelMaster">Batal</button>
+      <button class="btn-save btn-ripple" id="btnConfirmMaster">✅ Simpan Master Password Baru</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="cardEditOverlay">
+  <div class="modal">
+    <h2 id="cardEditTitle">✏️ Edit Entri</h2>
+    <div id="cardEditBody"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btnCardEditCancel">Batal</button>
+      <button class="btn-save btn-ripple" id="btnCardEditSave">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="hist-overlay" id="histOverlay">
+  <div class="hist-panel">
+    <div class="hist-header">
+      <h3 id="histTitle">📋 Riwayat Edit</h3>
+      <button class="hist-close" id="histClose">×</button>
+    </div>
+    <div class="hist-body" id="histBody">
+      <div class="hist-empty">Belum ada riwayat.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Placeholder IDs yang direferensikan ui.js lama (tidak dipakai tapi aman) -->
+<span id="sidebarOnlineCount" style="display:none;"></span>
+<span id="themeIcon" style="display:none;"></span>
+<span id="themeLabel" style="display:none;"></span>
+<button id="btnThemeToggle" style="display:none;"></button>
+<button id="btnThemeHeader" style="display:none;"></button>
+<span id="themeIconHeader" style="display:none;"></span>
+<span id="headerOnlinePill" style="display:none;"></span>
+<span id="headerOnlineCount" style="display:none;"></span>
+<div id="usersPanelHeader" style="display:none;"></div>
+<div id="usersList2" style="display:none;"></div>
+
+<!-- Scripts -->
+<script src="js/firebase-config.js"></script>
+<script src="js/lock.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+// Ripple
+document.addEventListener('click', function(e) {
+  var btn = e.target.closest('.btn-ripple');
+  if (!btn) return;
+  var r = document.createElement('span');
+  r.className = 'ripple';
+  var rect = btn.getBoundingClientRect();
+  r.style.left = (e.clientX - rect.left) + 'px';
+  r.style.top  = (e.clientY - rect.top)  + 'px';
+  btn.appendChild(r);
+  setTimeout(function(){ r.remove(); }, 600);
+});
+
+// Tema awal
+(function(){
+  var t = localStorage.getItem('brTheme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js')
+      .then(function (reg) {
+        reg.update();
+        reg.addEventListener('updatefound', function () {
+          var newSW = reg.installing;
+          if (!newSW) return;
+          newSW.addEventListener('statechange', function () {
+            if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+              newSW.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+        });
+      })
+      .catch(function (e) { console.warn('SW:', e); });
+
+    var refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!refreshing) { refreshing = true; window.location.reload(); }
+    });
+  });
+}
+</script>
+</body>
+</html>
